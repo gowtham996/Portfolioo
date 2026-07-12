@@ -1,0 +1,105 @@
+import { useRef } from 'react'
+import Reveal, { RevealGroup, RevealItem } from './Reveal'
+import SectionLabel from './SectionLabel'
+import CountUp from './CountUp'
+import { useParallax } from '../hooks/useParallax'
+import { profile, education, contact } from '../data/content'
+import { Chain } from './ink/Illustrations'
+
+export default function About() {
+  const scope = useRef(null)
+  useParallax(scope)
+
+  return (
+    <section ref={scope} id="about" className="relative px-5 py-24 sm:px-8 lg:px-24">
+      <div className="mx-auto max-w-6xl">
+        <SectionLabel num="01" label="Profile" jp="profile" accent="blue" />
+
+        <div className="grid grid-cols-1 gap-x-14 gap-y-12 lg:grid-cols-12">
+          {/* editorial lead — big pull quote */}
+          <div className="lg:col-span-7">
+            <Reveal>
+              <p className="font-display text-3xl uppercase leading-[1.05] tracking-tight text-ink sm:text-4xl md:text-5xl">
+                {profile.aboutLead}
+              </p>
+            </Reveal>
+
+            <Reveal delay={0.1}>
+              <p className="mt-8 max-w-xl font-sans text-base leading-relaxed text-ink/75 md:text-lg">
+                {profile.summary}
+              </p>
+            </Reveal>
+
+            {/* education block */}
+            <Reveal delay={0.15}>
+              <div className="mt-10 border-l-2 border-ink pl-5">
+                <p className="font-mono text-[11px] uppercase tracking-widest text-ink/50">
+                  Education
+                </p>
+                <p className="mt-2 font-sans text-lg font-bold text-ink">
+                  {education.degree}
+                </p>
+                <p className="font-sans text-ink/70">{education.school}</p>
+                <p className="mt-1 font-mono text-xs text-ink/50">
+                  {education.location} · {education.period}
+                </p>
+
+                <p className="mt-5 font-mono text-[11px] uppercase tracking-widest text-ink/50">
+                  Certifications
+                </p>
+                <ul className="mt-2 space-y-1.5">
+                  {education.certifications.map((c) => (
+                    <li key={c.name} className="font-sans text-sm text-ink/80">
+                      <span className="font-bold text-ink">{c.name}</span>
+                      <span className="text-ink/50">
+                        {' '}
+                        — {c.issuer} · {c.year}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          </div>
+
+          {/* right column — stat cards + ink motif */}
+          <div className="lg:col-span-5">
+            <div className="relative">
+              <Chain
+                data-plx="-0.45"
+                className="pointer-events-none absolute -right-2 -top-10 hidden h-40 w-14 text-ink/15 will-change-transform lg:block"
+              />
+              <RevealGroup className="grid grid-cols-2 gap-px overflow-hidden border-2 border-ink bg-ink">
+                {profile.stats.map((s) => (
+                  <RevealItem
+                    key={s.label}
+                    className="flex flex-col justify-between bg-paper p-5 sm:p-6"
+                  >
+                    <CountUp
+                      value={s.value}
+                      className="font-display text-4xl leading-none text-ink sm:text-5xl"
+                    />
+                    <span className="mt-4 font-mono text-[10px] uppercase leading-tight tracking-wider text-ink/60">
+                      {s.label}
+                    </span>
+                  </RevealItem>
+                ))}
+              </RevealGroup>
+            </div>
+
+            <Reveal delay={0.2}>
+              <div className="mt-6 flex items-center justify-between border-2 border-ink px-5 py-4">
+                <span className="font-mono text-[11px] uppercase tracking-widest text-ink/60">
+                  Based in
+                </span>
+                <span className="font-sans font-bold text-ink">
+                  {contact.location}
+                </span>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
