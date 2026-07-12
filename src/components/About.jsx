@@ -4,7 +4,8 @@ import SectionLabel from './SectionLabel'
 import CountUp from './CountUp'
 import { useParallax } from '../hooks/useParallax'
 import { profile, education, contact } from '../data/content'
-import { Chain } from './ink/Illustrations'
+import { Chain, CropMark } from './ink/Illustrations'
+import portrait from '../assets/portrait.jpg'
 
 export default function About() {
   const scope = useRef(null)
@@ -62,9 +63,33 @@ export default function About() {
             </Reveal>
           </div>
 
-          {/* right column — stat cards + ink motif */}
+          {/* right column — portrait plate + stat cards + ink motif */}
           <div className="lg:col-span-5">
-            <div className="relative">
+            {/* editorial portrait "print plate" */}
+            <Reveal>
+              <figure className="relative">
+                <CropMark className="pointer-events-none absolute -left-3 -top-3 z-10 h-5 w-5 text-ink/50" />
+                <CropMark className="pointer-events-none absolute -bottom-3 -right-3 z-10 h-5 w-5 rotate-180 text-ink/50" />
+                <div className="relative aspect-[4/5] overflow-hidden border-2 border-ink bg-paper-deep">
+                  <img
+                    src={portrait}
+                    alt={`Portrait of ${profile.name}`}
+                    loading="lazy"
+                    className="h-full w-full scale-[1.18] object-cover object-center grayscale contrast-[1.05]"
+                  />
+                  {/* caption strip — editorial plate label */}
+                  <figcaption className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-ink px-4 py-2.5 font-mono text-[10px] uppercase tracking-widest text-paper/90">
+                    <span className="flex items-center gap-2">
+                      <span className="h-1.5 w-1.5 bg-accent-red" />
+                      Fig. 01
+                    </span>
+                    <span className="text-paper/60">{profile.name}</span>
+                  </figcaption>
+                </div>
+              </figure>
+            </Reveal>
+
+            <div className="relative mt-6">
               <Chain
                 data-plx="-0.45"
                 className="pointer-events-none absolute -right-2 -top-10 hidden h-40 w-14 text-ink/15 will-change-transform lg:block"
