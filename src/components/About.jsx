@@ -75,7 +75,7 @@ export default function About() {
                     src={portrait}
                     alt={`Portrait of ${profile.name}`}
                     loading="lazy"
-                    className="h-full w-full scale-[1.18] object-cover object-center grayscale contrast-[1.05]"
+                    className="h-full w-full object-cover object-top grayscale contrast-[1.05]"
                   />
                   {/* caption strip — editorial plate label */}
                   <figcaption className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-ink px-4 py-2.5 font-mono text-[10px] uppercase tracking-widest text-paper/90">
