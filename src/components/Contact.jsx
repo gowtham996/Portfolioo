@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { motion } from 'framer-motion'
 import Reveal from './Reveal'
 import SectionLabel from './SectionLabel'
+import EnquiryForm from './EnquiryForm'
 import { useParallax } from '../hooks/useParallax'
 import { contact, profile } from '../data/content'
 import { InkSplatter } from './ink/Illustrations'
@@ -10,6 +11,7 @@ const links = [
   { id: 'email', label: 'Email', value: contact.email, href: `mailto:${contact.email}` },
   { id: 'github', label: 'GitHub', value: contact.githubHandle, href: contact.github, external: true },
   { id: 'linkedin', label: 'LinkedIn', value: contact.linkedinHandle, href: contact.linkedin, external: true },
+  { id: 'resume', label: 'Resume', value: 'Download PDF', href: contact.resumeUrl, download: true },
 ]
 
 function BigLink({ item }) {
@@ -18,6 +20,7 @@ function BigLink({ item }) {
       href={item.href}
       target={item.external ? '_blank' : undefined}
       rel={item.external ? 'noreferrer noopener' : undefined}
+      download={item.download || undefined}
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.4 }}
@@ -33,7 +36,7 @@ function BigLink({ item }) {
         </span>
       </span>
       <span className="shrink-0 font-display text-2xl text-ink transition-all duration-200 group-hover:translate-x-2 group-hover:text-paper sm:text-4xl">
-        ↗
+        {item.download ? '↓' : '↗'}
       </span>
     </motion.a>
   )
@@ -69,10 +72,22 @@ export default function Contact() {
           </p>
         </Reveal>
 
-        <div className="mt-12 border-t-2 border-ink">
-          {links.map((item) => (
-            <BigLink key={item.id} item={item} />
-          ))}
+        <div className="mt-12 grid gap-14 lg:grid-cols-2 lg:gap-20">
+          <div className="border-t-2 border-ink">
+            {links.map((item) => (
+              <BigLink key={item.id} item={item} />
+            ))}
+          </div>
+
+          <Reveal
+            delay={0.1}
+            className="border-t-2 border-ink pt-8 lg:border-l-2 lg:border-t-0 lg:pl-16 lg:pt-0"
+          >
+            <p className="mb-6 font-mono text-xs uppercase tracking-widest text-ink/50">
+              Or send a message directly
+            </p>
+            <EnquiryForm />
+          </Reveal>
         </div>
 
         <Reveal delay={0.15}>

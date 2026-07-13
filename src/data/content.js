@@ -26,6 +26,7 @@ export const profile = {
 export const contact = {
   email: 'vallategowthamp@gmail.com',
   phone: '720-754-8378',
+  resumeUrl: '/resume.pdf',
   github: 'https://github.com/gowtham996',
   githubHandle: 'github.com/gowtham996',
   linkedin: 'https://linkedin.com/in/gowtham-vallatee',

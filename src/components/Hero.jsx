@@ -20,6 +20,7 @@ export default function Hero() {
   const scope = useRef(null)
   const magPrimary = useMagnetic(0.3)
   const magSecondary = useMagnetic(0.3)
+  const magResume = useMagnetic(0.3)
 
   // Only mount the 3D accent (and thus fetch its chunk) on wider screens with
   // motion allowed. Mobile / reduced-motion get the static ink rings instead.
@@ -229,6 +230,17 @@ export default function Hero() {
           >
             Let’s Connect
           </button>
+          <a
+            ref={magResume}
+            href={contact.resumeUrl}
+            download
+            className="group inline-flex items-center gap-3 border-2 border-ink px-7 py-3 font-mono text-xs font-bold uppercase tracking-widest text-ink transition-colors duration-200 hover:bg-ink hover:text-paper will-change-transform"
+          >
+            Resume
+            <span className="transition-transform duration-200 group-hover:translate-y-0.5">
+              ↓
+            </span>
+          </a>
           <a
             href={contact.github}
             target="_blank"
