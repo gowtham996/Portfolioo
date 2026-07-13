@@ -2,7 +2,6 @@ import { useRef } from 'react'
 import { motion } from 'framer-motion'
 import Reveal from './Reveal'
 import SectionLabel from './SectionLabel'
-import EnquiryForm from './EnquiryForm'
 import { useParallax } from '../hooks/useParallax'
 import { contact, profile } from '../data/content'
 import { InkSplatter } from './ink/Illustrations'
@@ -72,22 +71,10 @@ export default function Contact() {
           </p>
         </Reveal>
 
-        <div className="mt-12 grid gap-14 lg:grid-cols-2 lg:gap-20">
-          <div className="border-t-2 border-ink">
-            {links.map((item) => (
-              <BigLink key={item.id} item={item} />
-            ))}
-          </div>
-
-          <Reveal
-            delay={0.1}
-            className="border-t-2 border-ink pt-8 lg:border-l-2 lg:border-t-0 lg:pl-16 lg:pt-0"
-          >
-            <p className="mb-6 font-mono text-xs uppercase tracking-widest text-ink/50">
-              Or send a message directly
-            </p>
-            <EnquiryForm />
-          </Reveal>
+        <div className="mt-12 border-t-2 border-ink">
+          {links.map((item) => (
+            <BigLink key={item.id} item={item} />
+          ))}
         </div>
 
         <Reveal delay={0.15}>
