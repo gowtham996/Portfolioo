@@ -1,15 +1,18 @@
 # Gowtham Vallate — Portfolio
 
-A manga-inspired brutalist portfolio for **Gowtham Vallate**, AI Engineer.
-Cream paper texture, massive distressed display type, original black-ink SVG
-illustrations, and a single lightweight React Three Fiber accent.
+A manga-inspired editorial portfolio for **Gowtham Vallate**, AI Engineer.
+Cream paper texture, a massive solid-ink display title, original black-ink
+SVG artwork framing the hero, and restrained React Three Fiber accents shaded
+with a custom manga screentone shader.
 
 ## Stack
 
 - **React 18 + Vite** — fast dev/build
 - **Tailwind CSS** — paper/ink design tokens in `tailwind.config.js`
 - **Framer Motion** — scroll-reveal animations (`MotionConfig reducedMotion="user"`)
-- **React Three Fiber + drei** — the one 3D accent (`src/three/InkObject.jsx`)
+- **React Three Fiber + drei** — hero shard clusters (`src/three/HeroScene.jsx`),
+  contact sigil (`src/three/InkSigil.jsx`), both using the halftone
+  `ScreentoneMaterial` shader
 - **Lenis** — smooth scroll
 
 ## Getting started
@@ -26,16 +29,21 @@ npm run preview  # preview the production build
 ```
 src/
 ├── main.jsx              # entry
-├── App.jsx              # composition + SVG "rough-ink" filter + rails
-├── index.css           # Tailwind layers, paper texture, base type
+├── App.jsx              # composition: nav, side legends, social dock, sections
+├── index.css           # Tailwind layers, paper texture, screentone patch, base type
 ├── data/content.js     # SINGLE SOURCE OF TRUTH — all resume data
 ├── hooks/
 │   ├── useLenis.js         # smooth scroll + scrollToId()
 │   └── useActiveSection.js # drives the right-edge section legend
-├── three/InkObject.jsx  # rotating wireframe polyhedron (perf-guarded)
+├── three/
+│   ├── ScreentoneMaterial.js  # manga halftone shader (screen-space dot grid)
+│   ├── HeroScene.jsx          # ink shard clusters behind the hero title
+│   └── InkSigil.jsx           # caged icosahedron in the Contact section
+├── hooks/useTilt.js      # 3D tilt for project / skill cards
 └── components/
-    ├── Grain, SocialRail, SectionLegend, SectionLabel, Reveal
-    ├── ink/Illustrations.jsx   # original SVG art (mountains, birds, splatter…)
+    ├── Nav, SideLegend, SocialDock, Grain, SectionLabel, SectionWipe, Reveal
+    ├── ink/Illustrations.jsx   # original SVG art (mountains, pines, spires,
+    │                           #   shadow forms, energy lines, shards…)
     └── Hero, About, Projects, Skills, Experience, Contact, Footer
 ```
 
@@ -46,13 +54,15 @@ All personal data (projects, skills, experience, links) lives in
 
 ## Design notes
 
-- The giant hero name uses **Anton** with an SVG `feTurbulence` displacement
-  filter (`#rough-ink`) for a distressed, hand-inked edge.
+- The giant hero name is set in **Anton**, solid ink, revealed line by line.
+  Note: an SVG reference filter on that element (e.g. `feTurbulence`) forces
+  per-frame CPU rasterisation in Chrome once it sits inside a 3D transform,
+  so decorative texture lives in the background layers instead.
 - All illustrations are hand-authored inline SVG — **no licensed characters or
   third-party assets**.
-- The 3D object caps DPR at 1.5, unmounts when scrolled out of view, and is
-  disabled entirely for `prefers-reduced-motion` and screens below 768px, so it
-  never impacts mobile performance.
+- The 3D scenes cap DPR at 1.5, unmount when scrolled out of view, and are
+  disabled for `prefers-reduced-motion`. The hero uses a lighter single-cluster
+  layout below 768px.
 
 ## Deploy (Vercel)
 

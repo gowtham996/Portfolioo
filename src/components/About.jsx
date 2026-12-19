@@ -94,22 +94,37 @@ export default function About() {
                 data-plx="-0.45"
                 className="pointer-events-none absolute -right-2 -top-10 hidden h-40 w-14 text-ink/15 will-change-transform lg:block"
               />
-              <RevealGroup className="grid grid-cols-2 gap-px overflow-hidden border-2 border-ink bg-ink">
-                {profile.stats.map((s) => (
-                  <RevealItem
-                    key={s.label}
-                    className="flex flex-col justify-between bg-paper p-5 sm:p-6"
-                  >
-                    <CountUp
-                      value={s.value}
-                      className="font-display text-4xl leading-none text-ink sm:text-5xl"
-                    />
-                    <span className="mt-4 font-mono text-[10px] uppercase leading-tight tracking-wider text-ink/60">
-                      {s.label}
-                    </span>
-                  </RevealItem>
-                ))}
-              </RevealGroup>
+              {/* "status window" — a quiet nod to the System panels: ink
+                  frame, bracketed header, four stats, one daily quest. */}
+              <div className="border-2 border-ink bg-ink text-paper shadow-[6px_6px_0_0_rgba(14,13,11,0.18)]">
+                <div className="flex items-center justify-between border-b border-paper/20 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.22em] text-paper/70">
+                  <span className="flex items-center gap-2">
+                    <span className="inline-block h-1.5 w-1.5 animate-pulse bg-accent-violet" />
+                    [ System ] Status window
+                  </span>
+                  <span className="hidden sm:inline">Player · {profile.role}</span>
+                </div>
+                <RevealGroup className="grid grid-cols-2 gap-px bg-paper/15">
+                  {profile.stats.map((s) => (
+                    <RevealItem
+                      key={s.label}
+                      className="flex flex-col justify-between bg-ink p-5 sm:p-6"
+                    >
+                      <CountUp
+                        value={s.value}
+                        className="font-display text-4xl leading-none text-paper sm:text-5xl"
+                      />
+                      <span className="mt-4 font-mono text-[10px] uppercase leading-tight tracking-wider text-paper/60">
+                        {s.label}
+                      </span>
+                    </RevealItem>
+                  ))}
+                </RevealGroup>
+                <div className="flex items-center justify-between border-t border-paper/20 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-paper/60">
+                  <span>Daily quest</span>
+                  <span className="text-paper/85">Ship something · done</span>
+                </div>
+              </div>
             </div>
 
             <Reveal delay={0.2}>

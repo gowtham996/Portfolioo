@@ -1,116 +1,125 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useLayoutEffect, useRef } from 'react'
 import { gsap } from '../lib/gsap'
-import { profile, contact } from '../data/content'
+import { profile, contact, legend } from '../data/content'
 import { scrollToId } from '../hooks/useLenis'
 import { useMagnetic } from '../hooks/useMagnetic'
 import {
   Birds,
   Mountains,
-  SunBurst,
-  InkSplatter,
-  RippleRings,
+  Pines,
+  Spires,
+  ShadowForms,
+  EnergyLines,
+  Shard,
   CropMark,
+  LegendGlyph,
 } from './ink/Illustrations'
 
-// Lazy so the ~270KB (gzip) three.js chunk is fetched ONLY on desktop, on
-// demand — never downloaded on mobile / reduced-motion, where it isn't shown.
-const InkObject = lazy(() => import('../three/InkObject'))
+// Lazy so the three.js chunk never blocks the first paint of the type.
+const HeroScene = lazy(() => import('../three/HeroScene'))
+
+const accentHex = {
+  red: '#D6482B',
+  blue: '#2B4CD6',
+  gold: '#E0A82E',
+  green: '#2E8B57',
+  violet: '#5C5B8A',
+}
+
+// Small static fragments scattered around the title — positions are in % of
+// the hero so they scale with the viewport rather than pixel offsets.
+const fragments = [
+  { left: '14%', top: '30%', v: 0, size: 'h-3 w-3', tone: 'text-ink/30', rot: 'rotate-12' },
+  { left: '22%', top: '62%', v: 2, size: 'h-2.5 w-2.5', tone: 'text-accent-violet/45', rot: '-rotate-6' },
+  { left: '80%', top: '26%', v: 1, size: 'h-3.5 w-3.5', tone: 'text-ink/25', rot: '-rotate-12' },
+  { left: '86%', top: '58%', v: 3, size: 'h-2.5 w-2.5', tone: 'text-accent-violet/40', rot: 'rotate-45' },
+  { left: '30%', top: '18%', v: 3, size: 'h-2 w-2', tone: 'text-ink/35', rot: 'rotate-3' },
+  { left: '70%', top: '70%', v: 0, size: 'h-2 w-2', tone: 'text-ink/30', rot: 'rotate-90' },
+]
 
 export default function Hero() {
   const scope = useRef(null)
-  const magPrimary = useMagnetic(0.3)
-  const magSecondary = useMagnetic(0.3)
-  const magResume = useMagnetic(0.3)
+  const magPrimary = useMagnetic(0.22)
+  const magSecondary = useMagnetic(0.22)
 
-  // Only mount the 3D accent (and thus fetch its chunk) on wider screens with
-  // motion allowed. Mobile / reduced-motion get the static ink rings instead.
-  const [can3d, setCan3d] = useState(false)
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)')
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const update = () => setCan3d(mq.matches && !reduced.matches)
-    update()
-    mq.addEventListener('change', update)
-    reduced.addEventListener('change', update)
-    return () => {
-      mq.removeEventListener('change', update)
-      reduced.removeEventListener('change', update)
-    }
-  }, [])
-
-  // ---- GSAP: intro timeline + scroll parallax -----------------------------
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia()
 
-      // Reduced motion: everything lands instantly, no scrubs. Inline opacity
-      // overrides the Tailwind `opacity-0` initial-state classes.
+      // Reduced motion: everything lands instantly. Inline opacity overrides
+      // the Tailwind `opacity-0` initial-state classes.
       mm.add('(prefers-reduced-motion: reduce)', () => {
-        gsap.set(['.hero-letter', '[data-fade]'], { opacity: 1 })
+        gsap.set(['.hero-line', '[data-fade]'], { opacity: 1, yPercent: 0 })
       })
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        // -- INTRO: heavy, snappy letter stagger with overshoot --------------
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
-
         tl.fromTo(
-          '.hero-letter',
-          { yPercent: 115, rotation: 7, opacity: 0 },
-          {
-            yPercent: 0,
-            rotation: 0,
-            opacity: 1,
-            duration: 0.65,
-            ease: 'back.out(1.8)', // the overshoot — letters slam past and snap back
-            stagger: { each: 0.032, from: 'start' },
-          },
-          0.15,
+          '[data-fade="quote"]',
+          { y: -8, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.8 },
+          0.1,
         )
+          // title: each line rises out of its own clip — no overshoot
           .fromTo(
-            '[data-fade="meta"]',
-            { y: -14, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.5 },
-            0.1,
+            '.hero-line',
+            { yPercent: 60, opacity: 0 },
+            { yPercent: 0, opacity: 1, duration: 1.0, stagger: 0.12, ease: 'power4.out' },
+            0.2,
           )
           .fromTo(
-            '[data-fade="tagline"]',
-            { y: 24, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.6 },
-            '-=0.45',
+            '[data-fade="art"]',
+            { opacity: 0, y: 16 },
+            { opacity: 1, y: 0, duration: 1.2 },
+            0.35,
+          )
+          .fromTo(
+            '[data-fade="tagline"] > *',
+            { y: 14, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.7, stagger: 0.1 },
+            '-=0.7',
           )
           .fromTo(
             '[data-fade="cta"] > *',
-            { y: 22, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.55, stagger: 0.08, ease: 'back.out(1.4)' },
-            '-=0.4',
+            { y: 12, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.6, stagger: 0.08 },
+            '-=0.5',
           )
           .fromTo(
-            '[data-fade="cue"]',
+            '[data-fade="cue"], [data-fade="mark"], [data-fade="legend"]',
             { opacity: 0 },
-            { opacity: 1, duration: 0.6 },
-            '-=0.2',
+            { opacity: 1, duration: 0.8, stagger: 0.06 },
+            '-=0.4',
           )
       })
 
-      // -- PARALLAX: desktop only, transform-only, scrubbed -------------------
-      mm.add(
-        '(min-width: 768px) and (prefers-reduced-motion: no-preference)',
-        () => {
-          gsap.utils.toArray('[data-plx]').forEach((el) => {
-            const speed = parseFloat(el.dataset.plx) || 0
-            gsap.to(el, {
-              y: () => speed * 120, // px of drift as the hero scrolls away
-              ease: 'none',
-              scrollTrigger: {
-                trigger: scope.current,
-                start: 'top top',
-                end: 'bottom top',
-                scrub: 0.6,
-              },
-            })
+      // Very slow scroll parallax on the artwork, desktop only.
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+        gsap.utils.toArray('[data-plx]').forEach((el) => {
+          const speed = parseFloat(el.dataset.plx) || 0
+          gsap.to(el, {
+            y: () => speed * 60,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: scope.current,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.8,
+            },
           })
-        },
-      )
+        })
+        gsap.to('.hero-title', {
+          yPercent: -10,
+          opacity: 0.2,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: scope.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
+        })
+      })
     }, scope)
 
     return () => ctx.revert()
@@ -120,152 +129,220 @@ export default function Hero() {
     <section
       ref={scope}
       id="hero"
-      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden px-5 pb-16 pt-24 sm:px-8 lg:px-24"
+      className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-5 pb-28 pt-28 text-center sm:px-8 md:pb-32 lg:px-24"
     >
-      {/* ---- decorative ink layer — each drifts at its own parallax speed --- */}
-      <SunBurst
-        data-plx="-0.5"
-        className="pointer-events-none absolute -right-10 top-16 h-40 w-40 text-ink/20 will-change-transform sm:h-56 sm:w-56 lg:right-28"
-        rays={28}
-      />
-      <Birds
-        data-plx="-1.1"
-        className="pointer-events-none absolute left-6 top-24 h-16 w-28 text-ink/70 will-change-transform sm:left-16 sm:top-28 md:h-20 md:w-36"
-      />
-      <InkSplatter
-        data-plx="-0.35"
-        className="pointer-events-none absolute -left-8 bottom-24 h-32 w-32 text-ink/10 will-change-transform md:h-44 md:w-44"
-      />
-      <Mountains
-        data-plx="0.45"
-        className="pointer-events-none absolute bottom-0 left-0 h-28 w-full text-ink/60 will-change-transform sm:h-36 md:h-44"
-      />
-
-      {/* the ONE 3D accent — behind the name, right side. */}
+      {/* ================= artwork: frames the title, never in front ======= */}
       <div
-        data-plx="-0.7"
-        className="pointer-events-none absolute right-[-6%] top-[54%] z-0 hidden -translate-y-1/2 will-change-transform md:block lg:right-[-2%]"
+        data-fade="art"
+        className="pointer-events-none absolute inset-0 z-0 opacity-0"
+        aria-hidden="true"
       >
-        {can3d && (
-          <Suspense fallback={null}>
-            <InkObject className="h-[30vw] max-h-[440px] w-[30vw] max-w-[440px] animate-ink-drift" />
-          </Suspense>
-        )}
+        {/* screentone panel behind the title */}
+        <div className="tone-patch absolute left-1/2 top-1/2 h-[55vh] w-[92vw] max-w-6xl -translate-x-1/2 -translate-y-1/2" />
+
+        {/* faint landscape line-art behind the lower half of the title */}
+        <Mountains
+          data-plx="-0.25"
+          className="absolute inset-x-0 top-[50%] h-40 w-full text-ink/[0.1] will-change-transform sm:h-52 md:h-64"
+        />
+
+        {/* thin energy lines — cool steel, very faint */}
+        <EnergyLines
+          data-plx="-0.4"
+          className="absolute inset-x-0 top-[22%] h-[60vh] w-full text-ink-steel/70 will-change-transform"
+        />
+
+        {/* angular shadow forms rising in both lower corners */}
+        <ShadowForms
+          id="sf-l"
+          data-plx="0.5"
+          className="absolute -left-4 bottom-0 hidden h-[52vh] w-auto text-ink-cool will-change-transform sm:block"
+        />
+        <ShadowForms
+          id="sf-r"
+          data-plx="0.5"
+          className="absolute -right-4 bottom-0 hidden h-[52vh] w-auto -scale-x-100 text-ink-cool will-change-transform sm:block"
+        />
+
+        {/* ink scenery anchored to the corners */}
+        <Pines
+          data-plx="0.35"
+          className="absolute -left-4 bottom-0 hidden h-44 w-60 text-ink/55 will-change-transform md:block lg:left-4 lg:h-56 lg:w-72"
+        />
+        <Spires
+          data-plx="0.3"
+          className="absolute -right-4 bottom-0 hidden h-48 w-64 text-ink/50 will-change-transform md:block lg:right-48 lg:h-64 lg:w-80"
+        />
+
+        {/* a couple of static birds, small */}
+        <Birds className="absolute left-[9%] top-[19%] h-7 w-12 text-ink/60 md:h-9 md:w-16" />
+        <Birds className="absolute right-[11%] top-[16%] h-6 w-10 -scale-x-100 text-ink/45 md:h-7 md:w-12" />
+
+        {/* scattered fragments */}
+        {fragments.map((f, i) => (
+          <Shard
+            key={i}
+            variant={f.v}
+            className={`absolute ${f.size} ${f.tone} ${f.rot} hidden sm:block`}
+            style={{ left: f.left, top: f.top }}
+          />
+        ))}
       </div>
-      <RippleRings className="pointer-events-none absolute right-2 top-44 z-0 h-32 w-32 text-ink/15 md:hidden" />
 
-      {/* corner crop marks */}
-      <CropMark className="pointer-events-none absolute left-3 top-20 h-6 w-6 text-ink/40 lg:left-20" />
-      <CropMark className="pointer-events-none absolute right-3 bottom-8 h-6 w-6 rotate-180 text-ink/40 lg:right-24" />
+      {/* ================= 3D: ink shard clusters, behind the type ======== */}
+      <Suspense fallback={null}>
+        <HeroScene className="pointer-events-none absolute inset-0 z-[1]" />
+      </Suspense>
 
-      {/* ---- content ----------------------------------------------------- */}
-      <div className="relative z-10 mx-auto w-full max-w-6xl">
-        {/* meta bar */}
-        <div
-          data-fade="meta"
-          className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-[0.25em] text-ink/70 opacity-0 sm:mb-12 sm:text-xs"
+      {/* ================= content ======================================== */}
+      <div className="relative z-10 mx-auto w-full max-w-7xl">
+        {/* epigraph */}
+        <p
+          data-fade="quote"
+          className="mb-6 flex items-center justify-center gap-3 font-jp text-sm tracking-[0.16em] text-ink/65 opacity-0 sm:mb-9 sm:text-base md:text-lg"
         >
-          <span className="flex items-center gap-2">
-            <span className="h-2 w-2 bg-accent-red" />
-            {profile.role}
+          <span aria-hidden="true" className="font-display text-2xl leading-none text-ink/30 sm:text-3xl">
+            “
           </span>
-          <span className="hidden sm:inline">/</span>
-          <span>{profile.location}</span>
-          <span className="hidden sm:inline">/</span>
-          <span className="font-jp not-italic tracking-normal">人工知能技師</span>
-        </div>
+          <span lang="ja">{profile.quote.jp}</span>
+          <span aria-hidden="true" className="font-display text-2xl leading-none text-ink/30 sm:text-3xl">
+            ”
+          </span>
+          <span className="sr-only">{profile.quote.en}</span>
+        </p>
 
-        {/* giant stacked name — split per letter for the stagger */}
-        <h1 className="select-none">
+        {/* title — solid ink, condensed, two stacked lines */}
+        <h1 className="hero-title mx-auto w-fit select-none will-change-transform">
           <span className="sr-only">
             {profile.name} — {profile.role}
           </span>
           <span
             aria-hidden="true"
-            className="display-rough block font-display uppercase tracking-tightest text-ink"
+            className="block font-display uppercase tracking-tightest text-ink"
           >
             {profile.nameParts.map((part) => (
-              <span
-                key={part}
-                className="block text-[clamp(3.4rem,17vw,15rem)] leading-[0.82]"
-              >
-                {part.split('').map((ch, i) => (
-                  <span
-                    key={i}
-                    className="hero-letter inline-block opacity-0 will-change-transform"
-                  >
-                    {ch}
-                  </span>
-                ))}
+              <span key={part} className="block overflow-hidden pb-[0.04em] pt-[0.02em]">
+                <span className="hero-line block text-[clamp(3.4rem,15.5vw,14rem)] leading-[0.84] opacity-0 will-change-transform">
+                  {part}
+                </span>
               </span>
             ))}
           </span>
         </h1>
 
-        {/* tagline */}
-        <p
-          data-fade="tagline"
-          className="mt-6 max-w-xl font-sans text-lg font-medium leading-snug text-ink/80 opacity-0 sm:text-xl md:text-2xl"
-        >
-          {profile.tagline} — RAG pipelines, multi-agent workflows, and vector
-          search at scale.
-        </p>
+        {/* intro + CTAs, clearly beneath the visual area */}
+        <div data-fade="tagline" className="mx-auto mt-9 max-w-2xl sm:mt-12">
+          <p className="font-sans text-base font-medium leading-snug text-ink/75 opacity-0 sm:text-lg md:text-xl">
+            {profile.heroLines.join(' ')}
+          </p>
+          <p className="mt-1 font-sans text-lg font-bold leading-snug text-ink opacity-0 sm:text-xl md:text-2xl">
+            {profile.heroEmphasis}
+          </p>
+        </div>
 
-        {/* CTAs */}
-        <div data-fade="cta" className="mt-9 flex flex-wrap items-center gap-4">
-          <button
-            ref={magPrimary}
-            onClick={() => scrollToId('projects')}
-            className="group inline-flex items-center gap-3 bg-ink px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-widest text-paper will-change-transform"
-          >
-            View My Work
-            <span className="transition-transform duration-200 group-hover:translate-x-1">
-              →
-            </span>
-          </button>
+        <div data-fade="cta" className="mt-8 flex flex-wrap items-center justify-center gap-4 sm:mt-10">
           <button
             ref={magSecondary}
-            onClick={() => scrollToId('contact')}
-            className="inline-flex items-center gap-3 border-2 border-ink px-7 py-3 font-mono text-xs font-bold uppercase tracking-widest text-ink transition-colors duration-200 hover:bg-ink hover:text-paper will-change-transform"
+            onClick={() => scrollToId('projects')}
+            className="group inline-flex items-center gap-3 rounded-md border-2 border-ink bg-paper px-7 py-3.5 font-sans text-xs font-bold uppercase tracking-[0.18em] text-ink transition-colors duration-200 hover:bg-ink hover:text-paper will-change-transform"
           >
+            <span aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-90">
+              ✦
+            </span>
+            View My Work
+          </button>
+          <button
+            ref={magPrimary}
+            onClick={() => scrollToId('contact')}
+            className="group inline-flex items-center gap-3 rounded-md border-2 border-ink bg-ink px-7 py-3.5 font-sans text-xs font-bold uppercase tracking-[0.18em] text-paper transition-colors duration-200 hover:bg-ink-cool will-change-transform"
+          >
+            <span aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-90">
+              ✦
+            </span>
             Let’s Connect
           </button>
           <a
-            ref={magResume}
             href={contact.resumeUrl}
             download
-            className="group inline-flex items-center gap-3 border-2 border-ink px-7 py-3 font-mono text-xs font-bold uppercase tracking-widest text-ink transition-colors duration-200 hover:bg-ink hover:text-paper will-change-transform"
+            className="link-draw font-mono text-xs uppercase tracking-widest text-ink/55 hover:text-ink"
           >
-            Resume
-            <span className="transition-transform duration-200 group-hover:translate-y-0.5">
-              ↓
-            </span>
-          </a>
-          <a
-            href={contact.github}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="link-draw hidden font-mono text-xs uppercase tracking-widest text-ink/50 hover:text-ink sm:inline"
-          >
-            {contact.githubHandle}
+            Resume ↓
           </a>
         </div>
+
+        {/* compact legend for screens where the side indicators are hidden */}
+        <ul
+          data-fade="legend"
+          className="mx-auto mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 opacity-0 xl:hidden"
+        >
+          {legend.map((item) => (
+            <li key={item.id}>
+              <button
+                onClick={() => scrollToId(item.id)}
+                className="flex items-center gap-2 font-sans text-[9px] font-bold uppercase tracking-[0.16em] text-ink/60 transition-colors hover:text-ink"
+              >
+                <LegendGlyph shape={item.shape} color={accentHex[item.accent]} className="h-3 w-3" />
+                {item.label}
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
+
+      {/* corner crop mark */}
+      <CropMark className="pointer-events-none absolute left-4 top-24 z-10 h-6 w-6 text-ink/35 lg:left-24" />
 
       {/* scroll indicator */}
       <button
         data-fade="cue"
         onClick={() => scrollToId('about')}
         aria-label="Scroll to about"
-        className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 opacity-0"
+        className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1.5 opacity-0"
       >
-        <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ink/60">
-          Scroll
+        <span className="font-sans text-[10px] font-bold uppercase tracking-[0.3em] text-ink/65">
+          Scroll Down
         </span>
-        <span className="flex h-9 w-5 justify-center rounded-full border border-ink/40 pt-1.5">
-          <span className="h-1.5 w-1 animate-scroll-cue rounded-full bg-ink" />
-        </span>
+        <svg
+          viewBox="0 0 24 24"
+          className="h-5 w-5 animate-scroll-cue text-ink"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m5 9 7 7 7-7" />
+        </svg>
       </button>
+
+      {/* bottom-right wordmark + coordinates */}
+      <div
+        data-fade="mark"
+        className="pointer-events-none absolute bottom-6 right-6 z-10 hidden flex-col items-end opacity-0 lg:flex lg:right-10"
+        aria-hidden="true"
+      >
+        <div className="relative leading-none">
+          <span className="font-display text-3xl uppercase tracking-tight text-ink lg:text-4xl">
+            AI<span className="mx-1 text-accent-red">✕</span>ENGINEER
+          </span>
+          <span className="absolute inset-x-0 top-full flex justify-center font-jp text-[9px] tracking-[0.3em] text-ink/55">
+            エンジニア
+          </span>
+          <span
+            className="absolute inset-x-0 top-full mt-3 block -scale-y-100 font-display text-3xl uppercase tracking-tight text-ink/30 lg:text-4xl"
+            style={{
+              maskImage: 'linear-gradient(to top, rgba(0,0,0,.9), transparent 85%)',
+              WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,.9), transparent 85%)',
+            }}
+          >
+            AI<span className="mx-1">✕</span>ENGINEER
+          </span>
+        </div>
+        <p className="mt-14 font-mono text-[10px] tracking-[0.2em] text-ink/65">
+          ✕ {profile.coords.lng} &nbsp; {profile.coords.lat}
+        </p>
+      </div>
     </section>
   )
 }

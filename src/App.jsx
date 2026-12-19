@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { MotionConfig } from 'framer-motion'
 import { ScrollTrigger } from './lib/gsap'
 import { useLenis } from './hooks/useLenis'
@@ -8,8 +8,10 @@ import { sections } from './data/content'
 import Cursor from './components/Cursor'
 import SectionWipe from './components/SectionWipe'
 import Grain from './components/Grain'
-import SocialRail from './components/SocialRail'
-import SectionLegend from './components/SectionLegend'
+import AmbientBackground from './components/AmbientBackground'
+import Nav from './components/Nav'
+import SideLegend from './components/SideLegend'
+import SocialDock from './components/SocialDock'
 import Hero from './components/Hero'
 import About from './components/About'
 import Projects from './components/Projects'
@@ -20,45 +22,28 @@ import Footer from './components/Footer'
 
 const sectionIds = sections.map((s) => s.id)
 
-/**
- * Defines the reusable SVG filters referenced from CSS:
- *   #rough-ink — feTurbulence + displacement giving the hero display type a
- *   distressed, hand-inked edge. Rendered once, invisibly.
- */
-function SvgDefs() {
+/** Thin rounded frame around the viewport — the "printed plate" edge. */
+function PlateFrame() {
   return (
-    <svg
-      width="0"
-      height="0"
-      className="absolute"
+    <div
       aria-hidden="true"
-      focusable="false"
-    >
-      <defs>
-        <filter id="rough-ink" x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.014 0.018"
-            numOctaves="2"
-            seed="7"
-            result="noise"
-          />
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="noise"
-            scale="4"
-            xChannelSelector="R"
-            yChannelSelector="G"
-          />
-        </filter>
-      </defs>
-    </svg>
+      className="pointer-events-none fixed inset-2 z-[45] hidden rounded-2xl border border-ink/25 lg:block"
+    />
   )
 }
 
 export default function App() {
   useLenis()
   const active = useActiveSection(sectionIds)
+
+  // Hero-only chrome (side legends) fades once the hero is half scrolled away.
+  const [inHero, setInHero] = useState(true)
+  useEffect(() => {
+    const onScroll = () => setInHero(window.scrollY < window.innerHeight * 0.45)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   // Pinned/scrubbed distances depend on final font metrics — refresh once
   // the display fonts finish loading.
@@ -68,23 +53,27 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <SvgDefs />
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      <AmbientBackground />
       <Grain />
       <Cursor />
+      <PlateFrame />
 
-      <SocialRail />
-      <SectionLegend active={active} />
+      <Nav active={active} />
+      <SideLegend visible={inHero} active={active} />
+      <SocialDock />
 
-      {/* main column is inset on large screens to clear the fixed rails */}
-      <main className="relative z-10 lg:mx-14 lg:px-2">
+      <main id="main" className="relative z-10">
         <Hero />
         <About />
-        <SectionWipe label="Works" jp="作品" />
+        <SectionWipe label="Works" jp="作品" motto="Arise" />
         <Projects />
-        <SectionWipe label="Arsenal" jp="技術" />
+        <SectionWipe label="Arsenal" jp="技術" motto="Ego" />
         <Skills />
         <Experience />
-        <SectionWipe label="Contact" jp="連絡" />
+        <SectionWipe label="Contact" jp="連絡" motto="Level up" />
         <Contact />
         <Footer />
       </main>

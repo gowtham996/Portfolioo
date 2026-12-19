@@ -1,11 +1,13 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { gsap } from '../lib/gsap'
+import { useTilt } from '../hooks/useTilt'
 import SectionLabel from './SectionLabel'
 import { projects, contact } from '../data/content'
 import { Lightning } from './ink/Illustrations'
 
 function ProjectCard({ p }) {
+  const tilt = useTilt({ max: 6, lift: 24 })
   return (
     <motion.article
       initial={{ opacity: 0, y: 48, scale: 0.94, rotate: 1.8 }}
@@ -14,8 +16,11 @@ function ProjectCard({ p }) {
       transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
       className="lg:w-[58vw] lg:max-w-3xl lg:shrink-0"
     >
-      {/* hover transforms live here — framer owns the outer transform */}
-      <div className="group h-full border-2 border-ink bg-paper transition-transform duration-300 ease-out hover:-translate-y-1 hover:-skew-x-1 hover:scale-[1.01] hover:shadow-[8px_8px_0_0_#0E0D0B]">
+      {/* 3D tilt lives here (gsap) — framer owns the outer transform */}
+      <div
+        ref={tilt}
+        className="group h-full border-2 border-ink bg-paper transition-shadow duration-300 ease-out will-change-transform hover:shadow-[10px_10px_0_0_#0E0D0B]"
+      >
         {/* header row */}
         <div className="flex items-start justify-between gap-4 border-b-2 border-ink px-5 py-4 sm:px-7">
           <div className="flex items-baseline gap-4">
@@ -100,6 +105,7 @@ function ProjectCard({ p }) {
 export default function Projects() {
   const scope = useRef(null)
   const trackRef = useRef(null)
+  const [current, setCurrent] = useState(0) // shelf counter (desktop)
 
   // Horizontal gallery: pin the section and scrub the card track sideways.
   // Desktop only — mobile/tablet keep the vertical stack; reduced motion
@@ -123,6 +129,13 @@ export default function Projects() {
               scrub: 1,
               anticipatePin: 1,
               invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                const idx = Math.min(
+                  projects.length - 1,
+                  Math.round(self.progress * (projects.length - 1)),
+                )
+                setCurrent((c) => (c === idx ? c : idx))
+              },
             },
           })
         },
@@ -141,13 +154,23 @@ export default function Projects() {
         <div className="lg:max-w-6xl">
           <SectionLabel num="02" label="Works" jp="作品" accent="red" />
 
-          <div className="mb-10 flex items-center gap-4">
-            <Lightning className="h-8 w-5 text-ink" />
-            <p className="font-mono text-xs uppercase tracking-widest text-ink/55">
-              Four shipped systems — retrieval, agents, and scale
-              <span className="ml-4 hidden text-ink/35 lg:inline">
-                — scroll to drag the shelf →
-              </span>
+          <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <Lightning className="h-8 w-5 text-ink" />
+              <p className="font-mono text-xs uppercase tracking-widest text-ink/55">
+                Four shipped systems — retrieval, agents, and scale
+                <span className="ml-4 hidden text-ink/35 lg:inline">
+                  — scroll to drag the shelf →
+                </span>
+              </p>
+            </div>
+            {/* shelf counter — tracks the pinned horizontal scroll */}
+            <p
+              className="hidden items-baseline gap-1 font-display text-2xl leading-none text-ink lg:flex lg:pr-24"
+              aria-live="polite"
+            >
+              {String(current + 1).padStart(2, '0')}
+              <span className="font-mono text-xs text-ink/40">/ {String(projects.length).padStart(2, '0')}</span>
             </p>
           </div>
         </div>

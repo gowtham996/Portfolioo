@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import Reveal from './Reveal'
 import SectionLabel from './SectionLabel'
 import { useParallax } from '../hooks/useParallax'
 import { contact, profile } from '../data/content'
 import { InkSplatter } from './ink/Illustrations'
+
+const InkSigil = lazy(() => import('../three/InkSigil'))
 
 const links = [
   { id: 'email', label: 'Email', value: contact.email, href: `mailto:${contact.email}` },
@@ -76,10 +78,26 @@ export default function Contact() {
         data-plx="-0.6"
         className="pointer-events-none absolute -right-10 top-10 h-56 w-56 text-ink/[0.07] will-change-transform"
       />
-      <div className="mx-auto max-w-6xl">
+      {/* 3D sigil — top-right, behind the headline */}
+      <div
+        data-plx="-0.3"
+        className="pointer-events-none absolute right-0 top-8 z-0 hidden h-[26rem] w-[26rem] will-change-transform md:block lg:right-10"
+      >
+        <Suspense fallback={null}>
+          <InkSigil className="h-full w-full" />
+        </Suspense>
+      </div>
+      <div className="relative z-10 mx-auto max-w-6xl">
         <SectionLabel num="05" label="Contact" jp="連絡" accent="red" />
 
         <Reveal>
+          <p className="mb-5 inline-flex items-center gap-3 border border-ink/30 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-ink/70">
+            <span className="inline-block h-1.5 w-1.5 animate-pulse bg-accent-violet" />
+            [ System ] A new quest is available.
+          </p>
+        </Reveal>
+
+        <Reveal delay={0.05}>
           <p className="max-w-2xl font-display text-4xl uppercase leading-[1.06] tracking-tight text-ink sm:text-5xl md:text-6xl">
             Let’s build something that ships.
           </p>

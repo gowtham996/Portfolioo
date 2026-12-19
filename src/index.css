@@ -85,6 +85,26 @@
     will-change: transform;
   }
 
+  /* Honeycomb grid in muted blue (Blue Lock facility), 1px strokes */
+  .hex-layer {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%232B4CD6' stroke-width='1'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%232B4CD6' stroke-width='1'/%3E%3C/svg%3E");
+    background-size: 56px 100px;
+  }
+
+  /* Glacial diagonal drift — one tile period every ~80s, transform only */
+  @keyframes hex-drift {
+    from {
+      transform: translate(0, 0);
+    }
+    to {
+      transform: translate(-56px, -100px);
+    }
+  }
+  .hex-drift {
+    animation: hex-drift 80s linear infinite;
+    will-change: transform;
+  }
+
   /* Halftone dot field — cream on cream, barely-there */
   .halftone-layer {
     background-image: radial-gradient(
@@ -103,6 +123,26 @@
   }
   .has-custom-cursor .cursor-el {
     display: block;
+  }
+
+  /* Skip link: hidden until focused, then a hard ink chip at the top-left */
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    transform: translateY(-200%);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.6rem 0.9rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: transform 0.2s ease;
+  }
+  .skip-link:focus-visible {
+    transform: translateY(0);
   }
 
   /* Link underline that draws in from the left */
@@ -141,8 +181,7 @@
 }
 
 /* ------------------------------------------------------------------ *
- * DISPLAY TYPE — distressed rough ink edge on the hero name
- * The #rough filter itself is injected once in <App> (RoughFilterDefs).
+ * DISPLAY TYPE
  * ------------------------------------------------------------------ */
 @layer utilities {
   .font-display {
@@ -151,13 +190,18 @@
     line-height: 0.82;
   }
 
-  .display-rough {
-    filter: url(#rough-ink);
-  }
-
   .text-stroke {
     -webkit-text-stroke: 2px var(--ink);
     color: transparent;
+  }
+
+  /* Screentone patch: halftone dots that fade out radially — sits behind
+     the hero title so the type reads as printed on a toned panel. */
+  .tone-patch {
+    background-image: radial-gradient(rgba(14, 13, 11, 0.16) 1px, transparent 1.6px);
+    background-size: 9px 9px;
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 70%);
+    mask-image: radial-gradient(ellipse at center, #000 20%, transparent 70%);
   }
 
   /* Screen-reader-only, still accessible */
@@ -183,8 +227,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
-  }
-  .display-rough {
-    filter: none;
   }
 }

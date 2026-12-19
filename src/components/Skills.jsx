@@ -1,6 +1,7 @@
 import Reveal, { RevealGroup, RevealItem } from './Reveal'
 import SectionLabel from './SectionLabel'
 import { skillGroups } from '../data/content'
+import { useTilt } from '../hooks/useTilt'
 
 const accentText = {
   red: 'text-accent-red',
@@ -16,9 +17,13 @@ const accentBg = {
 }
 
 function SkillGroup({ group, i }) {
+  const tilt = useTilt({ max: 8, lift: 16 })
   return (
     <RevealItem className="h-full">
-      <div className="h-full border-2 border-ink bg-paper p-6 transition-transform duration-300 ease-out hover:-translate-y-1 hover:-rotate-1 hover:shadow-[6px_6px_0_0_#0E0D0B]">
+      <div
+        ref={tilt}
+        className="h-full border-2 border-ink bg-paper p-6 transition-shadow duration-300 ease-out will-change-transform hover:shadow-[6px_6px_0_0_#0E0D0B]"
+      >
       <div className="mb-4 flex items-center justify-between border-b border-ink/20 pb-3">
         <div className="flex items-center gap-2.5">
           <span className={`h-2.5 w-2.5 ${accentBg[group.accent]}`} aria-hidden="true" />
@@ -26,10 +31,11 @@ function SkillGroup({ group, i }) {
             {group.label}
           </h3>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <span className="font-jp text-sm text-ink/45">{group.jp}</span>
-          <span className="font-mono text-[10px] text-ink/35">
-            {String(i + 1).padStart(2, '0')}
+          {/* ranking stamp — the Blue Lock board, in muted blue */}
+          <span className="border border-accent-blue/50 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-accent-blue/80">
+            Rank {String(i + 1).padStart(2, '0')}
           </span>
         </div>
       </div>
@@ -59,7 +65,11 @@ export default function Skills() {
         <Reveal className="mb-8">
           <p className="max-w-2xl font-sans text-base text-ink/70 md:text-lg">
             The toolkit behind the systems — from retrieval and agents down to
-            the databases, deployment, and fundamentals.
+            the databases, deployment, and fundamentals. Ranked by how often
+            they decide the outcome.
+          </p>
+          <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.22em] text-accent-blue/80">
+            ▸ Weapons first. Ego decides the rest.
           </p>
         </Reveal>
 

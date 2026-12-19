@@ -38,9 +38,14 @@ function TimelineItem({ job, last }) {
             · {job.location}
           </span>
           {job.current && (
-            <span className="border border-accent-red px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-accent-red">
-              Now
-            </span>
+            <>
+              <span className="border border-accent-red px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-accent-red">
+                Now
+              </span>
+              <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-accent-violet">
+                ▲ Level up
+              </span>
+            </>
           )}
         </p>
 

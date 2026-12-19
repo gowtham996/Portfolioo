@@ -10,6 +10,13 @@ export const profile = {
   role: 'AI Engineer',
   location: 'Hyderabad, India',
   tagline: 'Building production LLM systems',
+  // Hero copy — two quiet lines, then the emphasised one.
+  heroLines: ['Building production AI systems.', 'Solving real-world problems.'],
+  heroEmphasis: 'Turning ideas into impact.',
+  // Vertical-style manga epigraph above the hero name (original line).
+  quote: { jp: 'どんなに複雑でも、必ず動かす。', en: 'However complex, I make it run.' },
+  // Hyderabad, India
+  coords: { lat: '17.3850° N', lng: '78.4867° E' },
   summary:
     'AI Engineer building production LLM systems — RAG pipelines, multi-agent workflows, and vector search at scale. Three deployed AI services in production. Full-stack background across Python, FastAPI, Django, and React Native, with an emphasis on shipping end-to-end.',
   // Short lines used in the editorial About block
@@ -215,10 +222,19 @@ export const education = {
 
 // Section legend — drives the fixed right-edge manga "power-system" index.
 export const sections = [
-  { id: 'hero', num: '00', label: 'INDEX', jp: '表紙', accent: 'red' },
-  { id: 'about', num: '01', label: 'PROFILE', jp: 'profile', accent: 'blue' },
-  { id: 'projects', num: '02', label: 'WORKS', jp: '作品', accent: 'red' },
-  { id: 'skills', num: '03', label: 'ARSENAL', jp: '技術', accent: 'gold' },
-  { id: 'experience', num: '04', label: 'RECORD', jp: '経歴', accent: 'green' },
-  { id: 'contact', num: '05', label: 'CONTACT', jp: '連絡', accent: 'red' },
+  { id: 'hero', num: '00', label: 'INDEX', nav: 'Home', jp: '表紙', accent: 'red' },
+  { id: 'about', num: '01', label: 'PROFILE', nav: 'About', jp: '紹介', accent: 'blue' },
+  { id: 'projects', num: '02', label: 'WORKS', nav: 'Projects', jp: '作品', accent: 'red' },
+  { id: 'skills', num: '03', label: 'ARSENAL', nav: 'Skills', jp: '技術', accent: 'gold' },
+  { id: 'experience', num: '04', label: 'RECORD', nav: 'Experience', jp: '経歴', accent: 'green' },
+  { id: 'contact', num: '05', label: 'CONTACT', nav: 'Contact', jp: '連絡', accent: 'red' },
+]
+
+// Hero side legends — a manga "power-system" index, mirrored on both edges.
+// Each glyph is a discipline; clicking jumps to the section that shows it.
+export const legend = [
+  { id: 'about', label: 'Enhancement', shape: 'cross', accent: 'red' },
+  { id: 'projects', label: 'Emission', shape: 'star', accent: 'green' },
+  { id: 'skills', label: 'Manipulation', shape: 'diamond', accent: 'violet' },
+  { id: 'experience', label: 'Specialization', shape: 'circle', accent: 'gold' },
 ]

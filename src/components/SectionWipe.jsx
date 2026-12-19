@@ -7,7 +7,7 @@ import { gsap } from '../lib/gsap'
  * viewport, while a giant repeated display word drifts horizontally on scrub.
  * Pure decoration — aria-hidden, transform/clip-path only.
  */
-export default function SectionWipe({ label = 'NEXT', jp = '次へ' }) {
+export default function SectionWipe({ label = 'NEXT', jp = '次へ', motto }) {
   const ref = useRef(null)
 
   useLayoutEffect(() => {
@@ -70,6 +70,14 @@ export default function SectionWipe({ label = 'NEXT', jp = '次へ' }) {
               <span className="h-1.5 w-1.5 rotate-45 bg-accent-red" />
               <span className="font-jp text-lg font-bold text-paper/80">{jp}</span>
               <span className="h-1.5 w-1.5 bg-paper/50" />
+              {motto && (
+                <>
+                  <span className="font-mono text-xs uppercase tracking-[0.3em] text-paper/55">
+                    {motto}
+                  </span>
+                  <span className="h-1.5 w-1.5 rotate-45 bg-accent-violet" />
+                </>
+              )}
             </span>
           ))}
         </div>
